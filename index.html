@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ton cadeau de Noël</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@500;700;800;900&family=Stardos+Stencil:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: administration de Noël pince-sans-rire, puis bascule cinéma
+   IDEA: un dossier officiel du « Service National des Cadeaux de Noël » qui contrôle Victoria
+   PICTURE: neige, guirlande, cartes officielles tamponnées, puis tigre blanc plein écran
+   COLOUR and TYPE: vert sapin nuit, rouge Noël, or, papier crème. Fraunces, Nunito, Stardos Stencil
+   LAYOUT: une colonne téléphone, une scène à la fois, bouton « Quoi ? » toujours présent */
+:root{color-scheme:dark;--sapin:#0d2a20;--sapin2:#123b2d;--rouge:#c8102e;--rouge2:#a00d25;--or:#e9c46a;--papier:#fff8ec;--encre:#1d1a16;--gris:#6d665c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 0%,#1a4a38 0%,var(--sapin) 55%,#071a13 100%) fixed;color:#f4efe4;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.garland{position:fixed;top:0;left:0;right:0;height:34px;z-index:5;display:flex;justify-content:space-around;pointer-events:none;padding:0 6px;background:linear-gradient(#071a13,transparent)}
+.garland::before{content:"";position:absolute;left:0;right:0;top:6px;height:14px;border-bottom:2px solid #2d5a47;border-radius:0 0 50% 50%}
+.bulb{width:11px;height:16px;border-radius:50% 50% 45% 45%;margin-top:14px;position:relative;animation:tw 1.6s infinite alternate}
+.bulb:nth-child(4n+1){background:#ff3b4f;color:#ff3b4f}.bulb:nth-child(4n+2){background:var(--or);color:var(--or);animation-delay:.4s}.bulb:nth-child(4n+3){background:#5fd38d;color:#5fd38d;animation-delay:.8s}.bulb:nth-child(4n){background:#6fb7ff;color:#6fb7ff;animation-delay:1.2s}
+@keyframes tw{from{opacity:.35;box-shadow:none}to{opacity:1;box-shadow:0 0 12px 3px currentColor}}
+.app{position:relative;z-index:2;max-width:470px;margin:0 auto;min-height:100dvh;padding:52px 16px 110px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:13px;font-weight:800;color:#cfe3d8}
+.snd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:99px;min-height:40px;padding:0 14px;font-weight:800;font-size:13px}
+.prog{display:flex;gap:5px}.prog i{width:22px;height:6px;border-radius:9px;background:rgba(255,255,255,.18)}.prog i.on{background:var(--or)}
+.scene{display:none;animation:in .5s ease}.scene.show{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+</style>
+<canvas id="snow"></canvas>
+<div class="garland" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
+
+<main class="app" id="app">
+<div class="top"><button class="snd" id="snd" type="button">Son : activé</button><div class="prog" id="prog" aria-label="Progression"></div></div>
+
+<style>
+.card{background:var(--papier);color:var(--encre);border-radius:18px;padding:20px 18px 22px;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 3px rgba(233,196,106,.35);position:relative;overflow:hidden;overflow:clip}
+.card .head{margin:-20px -18px 16px;padding:12px 18px;background:var(--rouge);color:#fff;display:flex;align-items:center;gap:10px;font-weight:900;font-size:12px;letter-spacing:.02em;text-transform:none}
+.card .head svg{flex:none}
+.card h2{font-size:27px;margin-bottom:8px;color:#14321f}
+.card p{margin:8px 0}
+.small{font-size:13px;color:var(--gris)}
+.btn{display:block;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--rouge);color:#fff;font-weight:900;font-size:17px;margin-top:16px;box-shadow:0 5px 0 var(--rouge2);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--rouge2)}
+.btn.or{background:var(--or);color:#3a2a05;box-shadow:0 5px 0 #b8953f}
+.btn.ghost{background:transparent;color:#14321f;border:2px solid #14321f;box-shadow:none}
+.btn:focus-visible,.snd:focus-visible,.chip:focus-visible,.alarm:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed #d8ccb8;font-size:15px}.row b{text-align:right}
+.stamp{position:absolute;font:700 34px/1 "Stardos Stencil",Impact,sans-serif;color:var(--rouge);border:4px solid var(--rouge);padding:6px 12px;border-radius:8px;transform:rotate(-14deg) scale(3);opacity:0;pointer-events:none;mix-blend-mode:multiply;letter-spacing:.04em;white-space:nowrap}
+.stamp.hit{animation:stamp .35s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{to{transform:rotate(-14deg) scale(1);opacity:.9}}
+input[type=text]{width:100%;font:700 18px Nunito,sans-serif;padding:14px;border-radius:12px;border:2px solid #cdbfa8;background:#fff;color:var(--encre)}
+input[type=text]:focus{outline:3px solid var(--or);border-color:var(--rouge)}
+.bubble{background:#fff;color:var(--encre);border-radius:20px 20px 20px 6px;padding:14px 18px;font-weight:800;font-size:21px;margin:10px 0;max-width:88%;box-shadow:0 8px 20px rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.shake{animation:shk .4s}
+@keyframes shk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+
+<!-- 0 : accueil -->
+<section class="scene" data-s="0">
+  <div class="card" style="text-align:center">
+    <div class="head"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z"/></svg>Service National des Cadeaux de Noël</div>
+    <p class="small">Dossier n° 2412-VS · Confidentiel</p>
+    <h2 style="font-size:32px;margin:10px 0 6px">Victoria</h2>
+    <p>Un colis de Noël à ton nom est en attente de remise.</p>
+    <p class="small">Monte le son. Ne demande rien à Armand : il n'est au courant de rien.</p>
+    <button class="btn" id="go0" type="button">Ouvrir mon dossier</button>
+  </div>
+</section>
+
+<!-- 1 : tu sais quoi -->
+<section class="scene" data-s="1">
+  <div id="talk"></div>
+  <div id="avis" style="display:none;margin-top:18px" class="card">
+    <div class="head">Avis de livraison</div>
+    <div class="row"><span>Destinataire</span><b>Victoria</b></div>
+    <div class="row"><span>Objet</span><b>Cadeau de Noël</b></div>
+    <div class="row"><span>Statut</span><b id="statut"></b></div>
+    <div class="row"><span>Expéditeur</span><b>Armand (qui ne sait rien)</b></div>
+    <p style="margin-top:14px">Avant toute remise, la destinataire doit passer <b>5 contrôles réglementaires</b>. Aucune exception, même pour une fan de Noël.</p>
+    <button class="btn" id="go1" type="button">Commencer les contrôles</button>
+  </div>
+</section>
+
+<!-- 2 : identité -->
+<section class="scene" data-s="2">
+  <div class="card" id="idcard">
+    <div class="head">Contrôle 1 sur 5 · Identité</div>
+    <div id="idbody"></div>
+    <div class="stamp" id="st2" style="top:46%;left:18%">REFUSÉ</div>
+  </div>
+</section>
+
+<style>
+.alarms{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.alarm{background:#fff;border:3px solid var(--rouge);border-radius:14px;padding:12px 10px;text-align:left;color:var(--encre);min-height:86px;position:relative}
+.alarm b{display:block;font:800 26px/1 Fraunces,serif}
+.alarm span{font-size:13px;font-weight:700;color:var(--gris)}
+.alarm.ring{animation:ring .25s infinite}
+.alarm.off{border-color:#cfc6b6;background:#efe9de;opacity:.6;animation:none}
+.alarm.off b{text-decoration:line-through}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:2px solid #14321f;background:#fff;color:#14321f;border-radius:99px;padding:9px 13px;font-weight:800;font-size:14px;min-height:44px}
+.chip.on{background:#14321f;color:#fff}
+.gauge{height:16px;border-radius:9px;background:#e6dccb;overflow:hidden;margin:10px 0 4px}
+.gauge i{display:block;height:100%;width:0;background:#2f8a57;transition:width .3s,background .3s}
+</style>
+
+<!-- 3 : réveils -->
+<section class="scene" data-s="3">
+  <div class="card">
+    <div class="head">Contrôle 2 sur 5 · Nuisances sonores</div>
+    <h2>Les réveils d'Armand</h2>
+    <p id="almsg">Il est 6h00. Les 10 réveils d'Armand sonnent. Éteins-les tous pour continuer.</p>
+    <div class="alarms" id="alarms"></div>
+    <div id="alend" style="display:none">
+      <p style="margin-top:14px"><b>Opération terminée.</b> Armand a été déplacé sur le canapé. Merci pour lui.</p>
+      <p class="small">Note pour plus tard : un jour, ce sera ton tour d'être réveillée très tôt.</p>
+      <button class="btn" id="go3" type="button">Contrôle suivant</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 : planning -->
+<section class="scene" data-s="4">
+  <div class="card" style="position:relative">
+    <div class="head">Contrôle 3 sur 5 · Gestion du temps</div>
+    <h2>Ton samedi matin, de 9h à 10h</h2>
+    <p>Tu as <b>1 heure</b>. Sélectionne tout ce que tu comptes faire dans cette heure. Au moins 8 activités : on te connaît.</p>
+    <div class="gauge"><i id="gfill"></i></div>
+    <p class="small" id="gtxt">0 min prévues sur 60</p>
+    <div class="chips" id="chips"></div>
+    <button class="btn" id="go4" type="button">Valider mon planning</button>
+    <div id="verdict" style="display:none"></div>
+    <div class="stamp" id="st4" style="top:38%;left:8%">IMPOSSIBLE</div>
+  </div>
+</section>
+
+<style>
+.runwrap{position:relative;margin:14px -6px 0;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 2px #14321f;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#run{display:block;width:100%;height:auto;background:#123b2d}
+.runhud{position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;font:900 14px Nunito;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.runover{position:absolute;inset:0;display:none;place-items:center;background:rgba(8,26,19,.82);color:#fff;padding:16px;text-align:center}
+.runover b{display:block;font:800 22px/1.2 Fraunces,serif;color:var(--or);margin-bottom:6px}
+</style>
+
+<!-- 5 : course au cours collectif -->
+<section class="scene" data-s="5">
+  <div class="card" style="text-align:center">
+    <div class="head">Contrôle 4 sur 5 · Statut fitgirl</div>
+    <h2>Cours collectif du samedi</h2>
+    <p id="runmsg">Nouvel exercice du coach : il fait glisser des obstacles au sol, toi tu sautes. <b>Tape sur l'écran</b> pour sauter. 10 sauts réussis et la séance est validée.</p>
+    <div class="runwrap" id="runwrap"><canvas id="run" width="420" height="270"></canvas><div class="runhud"><span id="runc">0 / 10 sauts</span><span id="runt"></span></div><div class="runover" id="runover"><div><b id="rot"></b><span id="ros"></span></div></div></div>
+    <button class="btn" id="runbtn" type="button">Commencer la séance</button>
+    <div id="fitend" style="display:none">
+      <p style="margin-top:14px"><b>Séance validée.</b> Le coach te nomme élève du jour. Certificat fitgirl délivré.</p>
+      <button class="btn" id="go5" type="button">Dernier contrôle</button>
+    </div>
+  </div>
+</section>
+
+<style>
+.field{margin-top:14px}.field label{display:block;font-weight:900;font-size:15px;margin-bottom:6px;color:#14321f}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
+.lock{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.lock input{width:22px;height:22px;accent-color:var(--rouge)}
+.term{background:#071a13;color:#9fe0b8;border-radius:12px;padding:12px;font:700 14px/1.6 ui-monospace,Menlo,monospace;min-height:150px;margin-top:12px}
+</style>
+
+<!-- 6 : maison d'hôtes -->
+<section class="scene" data-s="6">
+  <div class="card" style="position:relative">
+    <div class="head">Contrôle 5 sur 5 · Projet de vie</div>
+    <h2>Ta maison d'hôtes à Sanary</h2>
+    <p>Le service doit évaluer tes ambitions avant la remise du cadeau.</p>
+    <div id="mhform">
+      <div class="field"><label for="mhn">Nom de ta maison d'hôtes</label><input type="text" id="mhn" placeholder="Le Mas de Victoria" maxlength="40"></div>
+      <div class="field"><label for="mhc">Nombre de chambres : <span id="mhcv">6</span></label><input type="range" id="mhc" min="1" max="40" value="6"></div>
+      <div class="field"><label>Ouverture prévue</label><div class="opts" id="mho"></div></div>
+      <div class="field"><label>Qui prépare les petits-déjeuners à 7h ?</label><div class="opts" id="mhp"></div><p class="small" id="mhpm"></p></div>
+      <div class="field"><label class="lock"><input type="checkbox" id="mhs" checked> Arrêter de travailler pour s'en occuper</label><p class="small" id="mhsm"></p></div>
+      <button class="btn" id="go6" type="button">Envoyer mon dossier</button>
+    </div>
+    <div id="mhres" style="display:none"></div>
+    <div class="stamp" id="st6" style="top:52%;left:4%;font-size:26px">VALIDÉ SOUS RÉSERVE</div>
+  </div>
+</section>
+
+<style>
+.bar{height:14px;border-radius:9px;background:#1d4434;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--or);transition:width .4s}
+.big{font:800 clamp(34px,10vw,46px)/1.02 Fraunces,serif;text-align:center;color:var(--or);text-shadow:0 4px 24px rgba(233,196,106,.5);margin:18px 0}
+.lux{background:linear-gradient(160deg,#fffaf0,#f7e7c2);color:var(--encre);border-radius:20px;overflow:hidden;box-shadow:0 0 0 3px var(--or),0 20px 50px rgba(0,0,0,.5);position:relative}
+.lux img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.lux .in{padding:18px}
+.badge{position:absolute;top:12px;right:12px;background:var(--rouge);color:#fff;font:900 12px Nunito;padding:8px 12px;border-radius:99px;animation:wob 2s infinite;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+@keyframes wob{50%{transform:rotate(-6deg) scale(1.08)}}
+.spark{position:absolute;color:var(--or);font-size:20px;animation:spk 1.4s infinite;pointer-events:none}
+@keyframes spk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2) rotate(40deg)}}
+.lockbtn{display:block;margin:34px auto 0;background:none;border:0;color:rgba(255,255,255,.28);font-size:12px;min-height:44px;min-width:44px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:20;padding:20px}
+.modal .card{max-width:400px;width:100%}
+</style>
+
+<!-- 7 : calcul + faux cadeau -->
+<section class="scene" data-s="7">
+  <div id="calc">
+    <h2 style="text-align:center;margin-top:8px">Calcul de ton cadeau</h2>
+    <div class="term" id="term"></div>
+    <div class="bar"><i id="cbar"></i></div>
+  </div>
+  <div id="fake" style="display:none">
+    <div class="big" id="bigtxt">FÉLICITATIONS VICTORIA</div>
+    <div id="gift" style="display:none">
+      <div class="lux">
+        <span class="badge">Cadeau de Noël</span>
+        <img src="img/spa.jpg" alt="Espace détente d'un spa">
+        <div class="in">
+          <p class="small" style="margin:0">Pour Victoria, de la part d'Armand</p>
+          <h2 style="font-size:34px;color:#7a1020;margin:4px 0 10px">2 heures de spa</h2>
+          <div class="row"><span>Établissement</span><b>Beauté et Spa</b></div>
+          <div class="row"><span>Adresse</span><b>1570 D96, 13400 Aubagne</b></div>
+          <div class="row"><span>Date</span><b>Jeudi 21 janvier 2027</b></div>
+          <div class="row"><span>Horaire</span><b>10h00 à 12h00</b></div>
+          <div class="row"><span>Programme</span><b>Espace détente, puis massage relaxant</b></div>
+          <div class="row"><span>Pour</span><b>Victoria et Armand</b></div>
+          <div class="row"><span>Trajet</span><b>Environ 40 min de la maison</b></div>
+          <p style="margin-top:14px">Une matinée rien que pour vous deux, pour bien commencer l'année.</p>
+          <p class="small">Réservation confirmée. Présentez-vous 10 minutes avant l'horaire.</p>
+        </div>
+      </div>
+      <button class="lockbtn" id="lock" type="button" aria-label="Options du cadeau"><svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path fill="currentColor" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> options</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="head">Service National des Cadeaux de Noël</div><h2 id="mt" style="font-size:24px"></h2><p id="mp"></p><button class="btn" id="myes" type="button"></button><button class="btn ghost" id="mno" type="button"></button></div></div>
+
+<style>
+.reveal{position:fixed;inset:0;z-index:30;background:#000;display:none;overflow-y:auto;color:#fff}
+.reveal .stage{min-height:100dvh;display:grid;place-items:center;text-align:center;padding:30px 20px}
+.err{font:700 22px/1.3 ui-monospace,Menlo,monospace;color:#ff3b4f}
+.typed{font:800 26px/1.25 Fraunces,serif;max-width:420px}
+.count{font:800 clamp(90px,34vw,150px)/1 Fraunces,serif;color:#fff}
+.tiger{position:fixed;inset:0;background:#000 url(img/lodge-hero.jpg) center/cover;transform:scale(1.35);opacity:0;transition:transform 7s ease-out,opacity 2s}
+.tiger.on{transform:scale(1);opacity:1}
+.tiger::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,.25) 50%,rgba(0,0,0,.9))}
+.ttl{position:fixed;left:0;right:0;bottom:12vh;z-index:2;text-align:center;padding:0 20px;opacity:0;transition:opacity 2s}
+.ttl.on{opacity:1}
+.ttl h1{font-size:clamp(40px,12vw,62px);text-shadow:0 6px 30px rgba(0,0,0,.8)}
+.ttl p{font-weight:800;color:#e9e2d3;margin:10px 0 0}
+.prg{max-width:470px;margin:0 auto;padding:40px 18px 80px;display:none}
+.pc{background:#0f1712;border:1px solid #2a3b30;border-radius:18px;overflow:hidden;margin-bottom:16px;opacity:0;transform:translateY(20px);transition:all .7s}
+.pc.on{opacity:1;transform:none}
+.pc img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.pc .in{padding:16px 18px}
+.pc h3{font-size:22px;color:var(--or);margin-bottom:6px}
+.pc p{margin:4px 0;color:#d9d3c6}
+.pass{background:var(--papier);color:var(--encre);border-radius:18px;padding:18px;position:relative;opacity:0;transition:opacity 1s}
+.pass.on{opacity:1}
+.pass .r{display:flex;justify-content:space-between;gap:10px}
+.pass .code{font:800 40px/1 Fraunces,serif;color:#14321f}
+.pass small{display:block;font-size:12px;color:var(--gris);font-weight:800}
+.pass hr{border:0;border-top:2px dashed #cdbfa8;margin:14px -18px}
+.glitch{animation:gl .12s infinite}
+@keyframes gl{0%{transform:translate(0);filter:none}25%{transform:translate(-6px,3px);filter:hue-rotate(90deg) saturate(3)}50%{transform:translate(5px,-4px);filter:invert(1)}75%{transform:translate(-3px,-2px);filter:contrast(3)}100%{transform:translate(0)}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+</style>
+<div class="reveal" id="rv">
+  <div class="tiger" id="tg"></div>
+  <div class="ttl" id="ttl"><p style="margin:0 0 8px;color:var(--or);letter-spacing:.02em">Ton vrai cadeau</p><h1>Une nuit au Safari Lodge</h1><p>Zoo de La Flèche, lodge Tigres blancs. Tape pour découvrir le programme.</p></div>
+  <div class="stage" id="rvs"></div>
+  <div class="prg" id="prg">
+    <div class="pc"><img src="img/lodge1.jpg" alt="Le lodge"><div class="in"><h3>Le Safari Lodge</h3><p>Une nuit au cœur du Zoo de La Flèche, dans le lodge Tigres blancs, du jeudi 21 au vendredi 22 janvier.</p><p>Dîner et petit-déjeuner servis dans le lodge.</p></div></div>
+    <div class="pc"><img src="img/zoo.jpg" alt="Tigre blanc derrière la vitre"><div class="in"><h3>Deux jours au zoo</h3><p>L'entrée au parc pendant les deux jours, et une visite guidée réservée aux hôtes du lodge.</p></div></div>
+    <div class="pc"><img src="img/plane.jpg" alt="Hublot d'avion au lever du soleil"><div class="in"><h3>Aller : jeudi 21 janvier</h3><p>Vol Marseille 6h00, arrivée à Nantes 7h30.</p><p>Premier réveil d'Armand : 2h30 du matin.</p></div></div>
+    <div class="pc"><div class="in"><h3>Retour : vendredi 22 janvier</h3><p>Vol Nantes 21h00, arrivée à Marseille 22h30.</p></div></div>
+    <div class="pc"><div class="in"><h3>Ta mission officielle</h3><p>Repérage pour ta future maison d'hôtes à Sanary. Observe tout, prends des notes : le Service attend ton rapport.</p><p>Le spa à Aubagne ? Il n'a jamais existé.</p></div></div>
+    <div class="pass" id="pass">
+      <div class="r"><div><small>Passagers</small><b>Victoria<br>Armand</b></div><div style="text-align:right"><small>Date</small><b>Jeu. 21 janv. 2027</b></div></div>
+      <hr>
+      <div class="r" style="align-items:center"><div><span class="code">MRS</span><small>Marseille 06:00</small></div><svg width="40" height="24" viewBox="0 0 40 24"><path d="M2 12h32m-8-8 8 8-8 8" stroke="#c8102e" stroke-width="3" fill="none"/></svg><div style="text-align:right"><span class="code">NTE</span><small>Nantes 07:30</small></div></div>
+      <hr>
+      <div class="r"><div><small>Destination finale</small><b>Safari Lodge, La Flèche</b></div><div style="text-align:right"><small>Retour</small><b>Ven. 22 janv. 21:00</b></div></div>
+      <p style="font:800 24px/1.2 Fraunces,serif;text-align:center;margin:22px 0 4px;color:#7a1020">Joyeux Noël, Victoria.</p>
+      <p style="text-align:center;margin:0;font-weight:800">Armand</p>
+    </div>
+  </div>
+</div>
+<canvas id="confetti"></canvas>
+</main>
+
+<style>
+.qbar{position:fixed;right:12px;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:flex-end;gap:8px;pointer-events:none}
+.quoi{pointer-events:auto;background:var(--or);color:#3a2a05;border:0;border-radius:99px;min-height:56px;padding:0 22px;font:900 19px Nunito,sans-serif;box-shadow:0 6px 0 #b8953f,0 10px 24px rgba(0,0,0,.4)}
+.quoi:active{transform:translateY(3px);box-shadow:0 3px 0 #b8953f}
+.quoi.alt{background:#fff;color:#7a1020;box-shadow:0 6px 0 #cdbfa8,0 10px 24px rgba(0,0,0,.4);font-size:16px;padding:0 16px}
+.quoi.dis{background:#7d776b;color:#ddd;box-shadow:0 6px 0 #4e4a42}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:16;max-width:438px;margin:0 auto;background:#fff;color:var(--encre);border-radius:16px;padding:13px 16px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.45);border-left:6px solid var(--rouge);opacity:0;transform:translateY(12px);transition:all .25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+</style>
+<div class="qbar" id="qbar"><button class="quoi alt" id="qqa" type="button">Qu'est-ce qu'il y a ?</button><button class="quoi" id="quoi" type="button">Quoi ?</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+['#rv','#confetti','#modal'].forEach(id=>document.body.appendChild(document.querySelector(id)));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let S={s:0,q:0};try{S=Object.assign(S,JSON.parse(localStorage.getItem('vtg')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('vtg',JSON.stringify(S))}catch(e){}};
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- audio ---------- */
+let ac=null,master=null,musicOn=true,musicTimer=null,musicGain=null;
+function audio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(master)}catch(e){ac=null}}
+function tone(f,t,d,type='sine',v=.2,dest){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,v,fl=1200,q=1,dest){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fl;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(f);f.connect(g);g.connect(dest||master);s.start(t);return f}
+const N={C4:261.6,D4:293.7,E4:329.6,F4:349.2,G4:392,A4:440,C5:523.3,D5:587.3,E5:659.3,F5:698.5,G5:784};
+const JB=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5],['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+const mf=m=>440*Math.pow(2,(m-69)/12);
+const DH=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2],
+[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2],
+[62,1.5],[64,.5],[65,1],[62,1],[64,1.5],[65,.5],[67,1],[62,1],[64,.5],[66,.5],[67,1],[69,.5],[71,.5],[72,1],[71,1],[69,1],[67,2],
+[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[69,.5],[69,.5],[69,.5],[69,.5],[67,1.5],[65,.5],[64,1],[62,1],[60,2]];
+const DHB=[48,48,43,48, 48,48,43,48, 43,48,43,43, 48,48,41,48];
+let dnTimer=null;function playDN(){if(!ac)return;const e=.34;let t=ac.currentTime+.2,beat=0;const t0=t;
+ DH.forEach(([m,d])=>{tone(mf(m+12),t,Math.max(.35,d*e*1.2),'triangle',.11);tone(mf(m+12),t,d*e*1.1,'sine',.06);t+=d*e});
+ const bars=Math.round((t-t0)/(4*e));for(let b=0;b<bars;b++){const r=DHB[b%DHB.length],tb=t0+b*4*e;for(let q=0;q<4;q++){const tq=tb+q*e;tone(mf(r-12),tq,e*.9,'sine',.12);if(q%2===1){[0,4,7].forEach(iv=>tone(mf(r+12+iv),tq,e*.6,'triangle',.03))}noise(tq,.08,.12,7000,1.5);noise(tq+e/2,.05,.06,8000,1.5)}}
+ dnTimer=setTimeout(playDN,(t-ac.currentTime)*1000+400)}
+const BASS={C5:'C4',E5:'C4',G5:'G4',D5:'G4',F5:'F4'};
+function playJB(){if(!ac||!musicOn)return;const beat=.32;let t=ac.currentTime+.1;JB.forEach(([n,d],i)=>{tone(N[n],t,Math.max(.5,d*beat*1.6),'sine',.11,musicGain);tone(N[n]*2,t,.35,'triangle',.025,musicGain);if(i%2===0)tone(N[BASS[n]]/2,t,d*beat*1.2,'triangle',.05,musicGain);t+=d*beat});const len=(t-ac.currentTime)*1000;musicTimer=setTimeout(playJB,len+900)}
+function stopMusic(){clearTimeout(musicTimer);musicTimer=null;if(musicGain&&ac){musicGain.gain.setTargetAtTime(0,ac.currentTime,.05);const old=musicGain;setTimeout(()=>{try{old.disconnect()}catch(e){}},600);musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(master)}}
+const sfx={
+ stamp(){if(!ac)return;const t=ac.currentTime;noise(t,.18,.9,300,.6);tone(70,t,.25,'sine',.6);vib(60)},
+ tick(){if(!ac)return;tone(1400,ac.currentTime,.05,'square',.05)},
+ pop(){if(!ac)return;const t=ac.currentTime;tone(660,t,.12,'triangle',.15);tone(990,t+.06,.15,'triangle',.12)},
+ bell(){if(!ac)return;const t=ac.currentTime;[1318,1976,2637].forEach((f,i)=>tone(f,t+i*.07,.8,'sine',.08))},
+ alarm(){if(!ac)return;const t=ac.currentTime;[1046,1318,1568,1318].forEach((f,i)=>tone(f,t+i*.12,.25,'sine',.06))},
+ whistle(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(2200,t);o.frequency.linearRampToValueAtTime(2600,t+.15);o.frequency.linearRampToValueAtTime(2300,t+.5);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(g);g.connect(master);o.start(t);o.stop(t+.6)},
+ fanfare(){if(!ac)return;const t=ac.currentTime;[523,659,784,1046].forEach((f,i)=>{tone(f,t+i*.12,.9,'sawtooth',.06);tone(f,t+i*.12,.9,'triangle',.08)});tone(1046,t+.5,1.6,'triangle',.12)},
+ drum(){if(!ac)return;const t=ac.currentTime;for(let i=0;i<22;i++)noise(t+i*.07,.06,.25+i*.02,180,.8)},
+ boom(){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(35,t+.9);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+1.3);noise(t,.3,.4,90,.5);vib(120)},
+ glitch(){if(!ac)return;const t=ac.currentTime;for(let i=0;i<16;i++)tone(80+Math.random()*1800,t+i*.06,.05,'square',.09)},
+ roar(){if(!ac)return;const t=ac.currentTime,d=3.2;const f=noise(t,d,.0001,420,2.2);if(f){f.frequency.setValueAtTime(520,t);f.frequency.exponentialRampToValueAtTime(140,t+d)}
+  const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=ac.createBufferSource(),lp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;lp.type='lowpass';lp.frequency.setValueAtTime(900,t);lp.frequency.exponentialRampToValueAtTime(200,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1.1,t+.35);g.gain.setValueAtTime(1.1,t+1.4);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(lp);lp.connect(g);g.connect(master);s.start(t);
+  const o=ac.createOscillator(),og=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(55,t+d);lfo.frequency.value=23;lg.gain.value=18;lfo.connect(lg);lg.connect(o.frequency);og.gain.setValueAtTime(.0001,t);og.gain.exponentialRampToValueAtTime(.35,t+.3);og.gain.exponentialRampToValueAtTime(.001,t+d);const lp2=ac.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=500;o.connect(lp2);lp2.connect(og);og.connect(master);o.start(t);lfo.start(t);o.stop(t+d);lfo.stop(t+d);vib([200,80,400])},
+ epic(){if(!ac)return;const t=ac.currentTime;[[261.6,392,523.3],[220,329.6,440],[174.6,261.6,349.2],[196,293.7,392]].forEach((ch,i)=>ch.forEach(f=>{tone(f,t+i*1.6,2.4,'triangle',.07);tone(f/2,t+i*1.6,2.4,'sine',.06)}));[523,659,784,1046,1318].forEach((f,i)=>tone(f,t+6.6+i*.14,1.5,'sine',.08))}
+};
+$('#snd').onclick=()=>{audio();musicOn=!musicOn;$('#snd').textContent='Son : '+(musicOn?'activé':'coupé');if(musicOn){if(!musicTimer&&S.s<8)playJB();master&&(master.gain.value=.9)}else{stopMusic();master&&(master.gain.value=0)}};
+
+/* ---------- neige ---------- */
+const sc=$('#snow'),sx=sc.getContext('2d');let flakes=[],snowOn=true;
+function rs(){sc.width=innerWidth*devicePixelRatio;sc.height=innerHeight*devicePixelRatio}
+rs();addEventListener('resize',rs);
+for(let i=0;i<90;i++)flakes.push({x:Math.random(),y:Math.random(),r:1+Math.random()*3,s:.0007+Math.random()*.0016,w:Math.random()*6});
+(function snow(){if(snowOn){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='rgba(255,255,255,.85)';for(const f of flakes){f.y+=f.s;f.w+=.02;if(f.y>1.02){f.y=-.02;f.x=Math.random()}sx.beginPath();sx.arc((f.x+Math.sin(f.w)*.01)*sc.width,f.y*sc.height,f.r*devicePixelRatio,0,7);sx.fill()}}requestAnimationFrame(snow)})();
+
+/* ---------- confettis ---------- */
+const cc=$('#confetti'),cx=cc.getContext('2d');let conf=[];
+function confetti(n=160){cc.width=innerWidth*devicePixelRatio;cc.height=innerHeight*devicePixelRatio;const cols=['#c8102e','#e9c46a','#5fd38d','#ffffff','#6fb7ff'];for(let i=0;i<n;i++)conf.push({x:cc.width/2,y:cc.height*.35,vx:(Math.random()-.5)*26,vy:-Math.random()*22-6,r:Math.random()*6+4,c:cols[i%5],a:Math.random()*6,va:(Math.random()-.5)*.4,life:220});if(conf.length===n)loopC()}
+function loopC(){cx.clearRect(0,0,cc.width,cc.height);conf=conf.filter(p=>p.life-->0);for(const p of conf){p.vy+=.55;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()}if(conf.length)requestAnimationFrame(loopC);else cx.clearRect(0,0,cc.width,cc.height)}
+
+/* ---------- navigation ---------- */
+const prog=$('#prog');prog.innerHTML='<i></i>'.repeat(5);
+function show(n){if(typeof R!=='undefined'&&n!==5)R.on=false;S.s=n;save();document.querySelectorAll('.scene').forEach(e=>e.classList.toggle('show',+e.dataset.s===n));[...prog.children].forEach((e,i)=>e.classList.toggle('on',n>=i+2));scrollTo(0,0);(init[n]||(()=>{}))()}
+let toastT;function toast(t,ms=2600){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
+function stamp(id){const e=$(id);e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');sfx.stamp()}
+
+/* ---------- Quoi ? ---------- */
+const Q=['Quoi quoi ?','Rien.','Tu verras.','Qu\'est-ce qu\'il y a ? Rien, justement.','Demande à Armand. Ah non, il ne sait rien.','Ce n\'est pas une question, Victoria.','Le Service ne répond pas aux « Quoi ? » le jour même.','Ta demande a été transmise. Elle ne sera pas traitée.','Quoi ? Quoi ? Tu sais pas quoi ? Non. Et c\'est le but.','« Quoi ? » n° {n} enregistré. Il sera utilisé contre toi.','Continue. On compte.','Le Service a pris note de ton agacement.'];
+let quoiOff=false;
+const QQ=['Rien.','Il y a que tu poses beaucoup de questions.','Il y a un cadeau. C\'est tout ce qu\'on peut dire.','Il y a Chatoune qui dort. Comme d\'habitude.','Il y a 10 réveils et un homme sur le canapé.','Ce qu\'il y a ? Tu verras.','Il y a que Noël approche. Ou qu\'il vient de passer. Le Service ne sait plus.','Question transmise. Délai de traitement : 2027.','Il n\'y a rien de spécial. Continue.','Il y a que tu as déjà demandé {n} fois.'];
+$('#qqa').onclick=()=>{audio();if(quoiOff){sfx.tick();toast('Fonction « Qu\'est-ce qu\'il y a ? » désactivée : le cadeau est définitif.');return}S.q++;save();sfx.pop();toast(QQ[(S.q*7)%QQ.length].replace('{n}',S.q))};
+$('#quoi').onclick=()=>{audio();if(quoiOff){sfx.tick();toast('Fonction « Quoi ? » désactivée : le cadeau est définitif.');return}S.q++;save();sfx.pop();const t=Q[(S.q-1)%Q.length].replace('{n}',S.q);toast(t)};
+
+/* ---------- scènes ---------- */
+const now=new Date(),y=now.getFullYear();let noel=new Date(y,11,25);const before=now<noel;if(!before)noel=new Date(y+1,11,25);
+const dayMs=864e5,days=d=>Math.ceil((d-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/dayMs);
+const trip=new Date(2027,0,21);
+const init={};
+
+$('#go0').onclick=()=>{audio();if(musicOn&&!musicTimer)playJB();sfx.bell();show(1)};
+
+init[1]=async()=>{const T=$('#talk');T.innerHTML='';$('#avis').style.display='none';
+ const say=async(t,w=1100)=>{const b=document.createElement('div');b.className='bubble';b.textContent=t;T.appendChild(b);sfx.pop();await wait(w)};
+ await wait(400);await say('Tu sais quoi ?',900);await say('Tu sais quoi ?',1300);
+ if(before){await say('Dans '+days(new Date(y,11,25))+' jours, c\'est Noël.',1500);await say('Et dans 12 mois, c\'est encore Noël.',1600)}
+ else{await say('Dans 12 mois, c\'est encore Noël.',1300);await say('('+days(noel)+' jours exactement. On a compté.)',1500)}
+ $('#statut').textContent=before?'Livraison anticipée, procédure exceptionnelle':'Livraison en retard, comme Armand le matin';
+ $('#avis').style.display='block';sfx.bell()};
+$('#go1').onclick=()=>show(2);
+
+/* identité */
+const IDQ=[
+ {q:'Quel est le plat préféré d\'Armand ?',ph:'Ta réponse',a:'Faux. Tartiflette aux morilles et au confit de canard.',ok:/tartiflette/i},
+ {q:'Quel âge a Chatoune ?',ph:'En années',a:'Faux. 15 ans. Il ne fait plus rien à part miauler et dormir.',ok:/^\s*15/},
+ {q:'Quel est l\'alcool préféré d\'Armand ?',ph:'Ta réponse',a:'Faux. L\'Arquebuse de ton grand-père. Souvenir d\'une soirée difficile.',ok:/arquebuse/i}];
+let idi=0;
+init[2]=()=>{idi=0;idQ()};
+function idQ(){const b=$('#idbody');$('#st2').classList.remove('hit');
+ if(idi<IDQ.length){const it=IDQ[idi];b.innerHTML='<p class="small">Question '+(idi+1)+' sur 3</p><h2>'+it.q+'</h2><input type="text" id="ida" placeholder="'+it.ph+'" autocomplete="off"><button class="btn" id="idv" type="button">Valider</button><div id="idr"></div>';
+  const go=()=>{const v=$('#ida').value.trim();if(!v){$('#ida').classList.add('shake');setTimeout(()=>$('#ida').classList.remove('shake'),400);toast('Réponds. Même faux, ça compte.');return}
+   $('#idv').disabled=true;$('#ida').disabled=true;stamp('#st2');
+   $('#idr').innerHTML='<p style="margin-top:14px"><b>'+(it.ok.test(v)?'Correct, mais trop lent. Refusé.':it.a)+'</b></p><button class="btn or" id="idn" type="button">'+(idi<2?'Question suivante':'Continuer')+'</button>';
+   $('#idn').onclick=()=>{idi++;idQ()}};
+  $('#idv').onclick=go;$('#ida').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ }else{
+  b.innerHTML='<p class="small">Dernière vérification</p><h2>Sélectionne la partenaire officielle d\'Armand</h2><div class="chips" style="margin-top:16px"><button class="chip" id="pv" type="button">Victoria</button><button class="chip" id="pl" type="button">Lucia (GTA VI)</button></div><div id="pr"></div>';
+  $('#pl').onclick=()=>{sfx.tick();toast('Mauvaise réponse. Armand a été prévenu.');$('#pl').classList.add('shake');setTimeout(()=>$('#pl').remove(),450)};
+  $('#pv').onclick=()=>{sfx.bell();$('#pv').classList.add('on');$('#pr').innerHTML='<p style="margin-top:14px"><b>Choix validé.</b> De justesse.</p><p class="small">Contrôle d\'identité réussi, sous réserve.</p><button class="btn" id="go2" type="button">Contrôle suivant</button>';$('#go2').onclick=()=>show(3)};
+ }}
+
+/* réveils */
+const AL=[['6:00','Réveil'],['6:03','Vraiment'],['6:06','Debout'],['6:08','Dernier'],['6:09','Dernier dernier'],['6:11','Victoria dort encore'],['6:14','Lundi = elle ne bosse pas'],['6:17','Canapé ?'],['6:20','Promis j\'me lève'],['6:25','En retard']];
+let alT=null,snoozed=false;
+init[3]=()=>{snoozed=false;$('#alend').style.display='none';$('#almsg').textContent='Il est 6h00. Les 10 réveils d\'Armand sonnent. Éteins-les tous pour continuer.';
+ const g=$('#alarms');g.innerHTML=AL.map((a,i)=>'<button class="alarm ring" type="button" data-i="'+i+'"><b>'+a[0]+'</b><span>'+a[1]+'</span></button>').join('');
+ clearInterval(alT);alT=setInterval(()=>{if(document.querySelector('.alarm.ring')){sfx.alarm();vib(80)}},700);
+ g.onclick=e=>{const b=e.target.closest('.alarm');if(!b||b.classList.contains('off'))return;b.classList.remove('ring');b.classList.add('off');sfx.tick();
+  if(!document.querySelector('.alarm.ring')){
+   if(!snoozed){snoozed=true;setTimeout(()=>{const off=[...g.querySelectorAll('.alarm')];[3,4,8].forEach(i=>{const x=off[i];x.classList.remove('off');x.classList.add('ring');x.querySelector('span').textContent='Snooze 5 min'});toast('Snooze activé. Armand a appuyé sur « encore 5 minutes ».');$('#almsg').textContent='Ah. Trois réveils sont repartis.'},900)}
+   else{clearInterval(alT);sfx.bell();$('#almsg').textContent='Silence. Enfin.';$('#alend').style.display='block'}}}};
+$('#go3').onclick=()=>show(4);
+
+/* planning */
+const ACT=[['Aider Anne-Marie pour ses impôts',60],['Chercher les légumes à Six-Fours',30],['Arroser le jardin',20],['Café sur le port avec Anna',45],['Laver les chaussures d\'Armand',20],['Regarder un film de Noël',100],['Douche',20],['Ongles',45],['Appeler Soucane',30],['Grand Frais',40],['Cours Pump',55],['Brunch',60],['Sieste',40]];
+let sel=new Set();
+const fmt=m=>Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
+init[4]=()=>{sel=new Set();$('#verdict').style.display='none';$('#go4').style.display='block';$('#st4').classList.remove('hit');
+ $('#chips').innerHTML=ACT.map((a,i)=>'<button class="chip" type="button" data-i="'+i+'">'+a[0]+' · '+a[1]+' min</button>').join('');upd4();
+ $('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle('on');sfx.tick();upd4()}};
+function upd4(){const m=[...sel].reduce((s,i)=>s+ACT[i][1],0),g=$('#gfill');g.style.width=Math.min(100,m/60*100)+'%';g.style.background=m>60?'#c8102e':'#2f8a57';
+ $('#gtxt').textContent=m<=60?m+' min prévues sur 60':fmt(m)+' prévues pour 1 h. Victoria estime que ça passe.'}
+$('#go4').onclick=()=>{if(sel.size<8){toast(sel.size+' activités ? Tu peux faire beaucoup plus en 1h, on le sait.');$('#chips').classList.add('shake');setTimeout(()=>$('#chips').classList.remove('shake'),400);return}
+ const m=[...sel].reduce((s,i)=>s+ACT[i][1],0);stamp('#st4');$('#go4').style.display='none';
+ const v=$('#verdict');v.style.display='block';v.innerHTML='<div class="row"><span>Temps prévu</span><b>'+fmt(m)+'</b></div><div class="row"><span>Temps disponible</span><b>1 h 00</b></div><div class="row"><span>Dépassement</span><b>+'+Math.round((m-60)/60*100)+' %</b></div><p style="margin-top:12px"><b>Conclusion du Service :</b> impossible. Comme d\'habitude.</p><button class="btn" id="go4b" type="button">Contrôle suivant</button>';
+ $('#go4b').onclick=()=>show(5)};
+
+/* cours collectif */
+const RC=$('#run'),rx=RC.getContext('2d'),RW=420,RH=270,GR=226;
+let R={on:false,y:GR,vy:0,obs:[],sp:5,passed:0,goal:10,fails:0,easy:false,f:0,next:60,last:0,say:'',sayT:0};
+const TYPES=['cat','alarm','kb','ball'];
+const HIT={cat:['Chatoune a traversé la salle.','Personne ne sait comment il est entré.'],alarm:['Un réveil d\'Armand a roulé jusque-là.','Il sonnait encore.'],kb:['Le kettlebell de 16 kg a gagné.','Le coach note : « manque de détente ».'],ball:['Le médecine-ball t\'a eue.','Tout le cours a vu.']};
+const CHEER=['Plus haut !','Bravo Victoria !','On lâche rien !','Magnifique !','Regardez-moi cette détente !','Ça c\'est une fitgirl !'];
+function obsDim(t){return {cat:[56,30],alarm:[40,44],kb:[36,40],ball:[38,38]}[t]}
+function say(t,d=80){R.say=t;R.sayT=d}
+init[5]=()=>{R.on=false;R.fails=0;R.easy=false;resetRun();$('#fitend').style.display='none';$('#runbtn').style.display='block';$('#runbtn').textContent='Commencer la séance';$('#runover').style.display='none';say('Prête ? On échauffe !',9999);drawRun()};
+function resetRun(){R.y=GR;R.vy=0;R.obs=[];R.sp=R.easy?4:5;R.passed=0;R.next=80;R.f=0;$('#runc').textContent='0 / '+R.goal+' sauts'}
+function jump(){if(!R.on)return;if(R.y>=GR-0.5){R.vy=R.easy?-15.5:-15.8;if(ac){tone(520,ac.currentTime,.12,'triangle',.12);tone(780,ac.currentTime+.05,.1,'triangle',.08)}}}
+$('#runwrap').addEventListener('pointerdown',e=>{e.preventDefault();audio();jump()});
+addEventListener('keydown',e=>{if((e.code==='Space'||e.code==='ArrowUp')&&S.s===5){e.preventDefault();jump()}});
+$('#runbtn').onclick=()=>{audio();resetRun();$('#runover').style.display='none';$('#runbtn').style.display='none';say('Et on saute !');R.on=true;R.last=performance.now();requestAnimationFrame(runLoop)};
+function runLoop(t){if(!R.on)return;const k=Math.min(2,(t-R.last)/16.67);R.last=t;R.f+=k;if(R.sayT>0)R.sayT-=k;
+ R.vy+=0.9*k;R.y+=R.vy*k;if(R.y>GR){R.y=GR;R.vy=0}
+ R.next-=k;if(R.next<=0){const ty=TYPES[Math.random()*4|0],[w,h]=obsDim(ty);R.obs.push({x:RW+20,ty,w,h,c:false,r:0});R.next=(R.easy?95:68)+Math.random()*(R.easy?60:55)-R.sp*2;if(Math.random()<.5)say('Attention, ça arrive !',50)}
+ for(const o of R.obs){o.x-=R.sp*k;o.r-=R.sp*k/18;if(!o.c&&o.x+o.w<70){o.c=true;R.passed++;R.sp+=R.easy?.08:.18;if(ac){tone(1318,ac.currentTime,.15,'sine',.07)}$('#runc').textContent=R.passed+' / '+R.goal+' sauts';if(R.passed%2===0)say(CHEER[(R.passed/2|0)%CHEER.length])}}
+ R.obs=R.obs.filter(o=>o.x>-80);
+ const px=96,pw=26;for(const o of R.obs){if(px+pw/2-6>o.x+6&&px-pw/2+6<o.x+o.w-6&&R.y>GR-o.h+8){return crash(o)}}
+ drawRun();if(R.passed>=R.goal)return win();requestAnimationFrame(runLoop)}
+function crash(o){R.on=false;R.fails++;say('Aïe.',9999);drawRun();sfx.stamp();vib([80,40,120]);if(R.fails>=3&&!R.easy){R.easy=true}
+ const m=HIT[o.ty];$('#rot').textContent=m[0];$('#ros').textContent=m[1]+(R.easy&&R.fails===3?' Le coach baisse le rythme pour toi.':'');$('#runover').style.display='grid';$('#runbtn').style.display='block';$('#runbtn').textContent='Recommencer la série ('+R.fails+(R.fails>1?' chutes)':' chute)')}
+$('#go5').onclick=()=>show(6);
+
+function win(){R.on=false;say('Élève du jour !',9999);drawRun();sfx.whistle();sfx.bell();confetti(120);$('#rot').textContent='Séance validée !';$('#ros').textContent='10 sauts, zéro excuse.';$('#runover').style.display='grid';$('#fitend').style.display='block'}
+function person(c,x,y,col,hair,arm){c.lineCap='round';c.strokeStyle='#1d1a16';c.lineWidth=5;c.beginPath();c.moveTo(x,y-18);c.lineTo(x-5,y);c.moveTo(x,y-18);c.lineTo(x+5,y);c.stroke();c.fillStyle=col;c.fillRect(x-7,y-36,14,19);c.strokeStyle='#e8b996';c.lineWidth=4;c.beginPath();c.moveTo(x-6,y-33);c.lineTo(x-12,y-33-arm);c.moveTo(x+6,y-33);c.lineTo(x+12,y-33-arm);c.stroke();c.fillStyle='#e8b996';c.beginPath();c.arc(x,y-43,7,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x,y-45,7,Math.PI,0);c.fill()}
+function drawRun(){const c=rx;c.clearRect(0,0,RW,RH);
+ const g=c.createLinearGradient(0,0,0,GR);g.addColorStop(0,'#173a33');g.addColorStop(1,'#245247');c.fillStyle=g;c.fillRect(0,0,RW,GR);
+ const m=c.createLinearGradient(0,40,0,150);m.addColorStop(0,'#9fc4c0');m.addColorStop(1,'#6e9c97');c.fillStyle=m;c.fillRect(0,52,RW,110);
+ c.fillStyle='rgba(255,255,255,.18)';for(let x=-40;x<RW;x+=110){c.beginPath();c.moveTo(x,162);c.lineTo(x+40,52);c.lineTo(x+62,52);c.lineTo(x+22,162);c.fill()}
+ c.strokeStyle='#123029';c.lineWidth=4;c.strokeRect(0,52,RW,110);for(let x=105;x<RW;x+=105){c.beginPath();c.moveTo(x,52);c.lineTo(x,162);c.stroke()}
+ c.font='900 17px Nunito';c.textAlign='left';c.shadowColor='#ff5c8a';c.shadowBlur=12;c.fillStyle='#ffd1dc';c.fillText('COURS COLLECTIF',14,36);c.shadowBlur=0;
+ const bounce=R.on?Math.abs(Math.sin(R.f*.18))*10:0,arm=R.on?Math.abs(Math.sin(R.f*.18))*14:6;
+ person(c,175,150-bounce,'#5fd38d','#3b2a1e',arm);person(c,235,150-bounce,'#6fb7ff','#c9a66b',arm);person(c,295,150-bounce,'#e9c46a','#1d1a16',arm);
+ c.fillStyle='#d7c2a3';c.fillRect(338,176,74,12);person(c,375,176,'#c8102e','#1d1a16',R.on?18:4);c.fillStyle='#1d1a16';c.beginPath();c.arc(386,138,3,0,7);c.fill();
+ if(R.sayT>0&&R.say){c.font='800 14px Nunito';const w=c.measureText(R.say).width+20,bx=Math.min(RW-w-6,370-w/2),by=72;c.fillStyle='#fff';c.beginPath();c.roundRect?c.roundRect(bx,by,w,28,10):c.rect(bx,by,w,28);c.fill();c.beginPath();c.moveTo(372,by+28);c.lineTo(362,by+28);c.lineTo(370,by+38);c.fill();c.fillStyle='#14321f';c.textAlign='left';c.fillText(R.say,bx+10,by+19)}
+ c.fillStyle='#c48a52';c.fillRect(0,GR,RW,RH-GR);c.strokeStyle='#a9733f';c.lineWidth=2;for(let y=GR+11;y<RH;y+=11){c.beginPath();c.moveTo(0,y);c.lineTo(RW,y);c.stroke()}for(let x=30;x<RW;x+=95){c.beginPath();c.moveTo(x,GR);c.lineTo(x,GR+11);c.stroke();c.beginPath();c.moveTo(x+48,GR+11);c.lineTo(x+48,GR+22);c.stroke()}
+ c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(96,GR+2,18-(GR-R.y)/12,4,0,0,7);c.fill();
+ for(const o of R.obs)drawObs(o);
+ drawGirl(96,R.y)}
+function drawObs(o){const c=rx,x=o.x,y=GR;c.save();
+ if(o.ty==='cat'){c.fillStyle='#8a8f96';c.beginPath();c.ellipse(x+30,y-13,26,13,0,0,7);c.fill();c.beginPath();c.arc(x+8,y-18,11,0,7);c.fill();c.beginPath();c.moveTo(x,y-24);c.lineTo(x+2,y-34);c.lineTo(x+8,y-27);c.moveTo(x+9,y-27);c.lineTo(x+15,y-35);c.lineTo(x+17,y-24);c.fill();c.strokeStyle='#8a8f96';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(x+54,y-10);c.quadraticCurveTo(x+62,y-24,x+50,y-26);c.stroke();c.strokeStyle='#2b2b2b';c.lineWidth=1.6;c.beginPath();c.moveTo(x+3,y-19);c.lineTo(x+7,y-19);c.moveTo(x+10,y-19);c.lineTo(x+14,y-19);c.stroke();c.fillStyle='#fff';c.font='900 13px Nunito';c.fillText('z',x+22,y-34);c.font='900 10px Nunito';c.fillText('z',x+31,y-44)}
+ else if(o.ty==='alarm'){c.translate(x+20,y-22);c.rotate(o.r);c.fillStyle='#c8102e';c.beginPath();c.arc(0,0,19,0,7);c.fill();c.beginPath();c.arc(-13,-18,7,0,7);c.arc(13,-18,7,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(0,0,14,0,7);c.fill();c.strokeStyle='#1d1a16';c.lineWidth=2.5;c.beginPath();c.moveTo(0,0);c.lineTo(0,-10);c.moveTo(0,0);c.lineTo(7,2);c.stroke()}
+ else if(o.ty==='kb'){c.fillStyle='#2b2f33';c.beginPath();c.arc(x+18,y-15,15,0,7);c.fill();c.strokeStyle='#2b2f33';c.lineWidth=6;c.beginPath();c.arc(x+18,y-30,9,Math.PI,0);c.stroke();c.fillStyle='#e9c46a';c.font='900 10px Nunito';c.textAlign='center';c.fillText('16',x+18,y-12);c.textAlign='left'}
+ else{c.translate(x+19,y-19);c.rotate(o.r);c.fillStyle='#3b6fd1';c.beginPath();c.arc(0,0,19,0,7);c.fill();c.strokeStyle='#e9c46a';c.lineWidth=3;c.beginPath();c.moveTo(-19,0);c.lineTo(19,0);c.moveTo(0,-19);c.lineTo(0,19);c.stroke()}
+ c.restore()}
+function drawGirl(x,y){const c=rx,air=y<GR-1,t=R.on?R.f*.35:0,sw=air?0:Math.sin(t);
+ c.lineCap='round';c.strokeStyle='#1d1a16';c.lineWidth=7;const hip=[x,y-26];
+ const leg=(a)=>{c.beginPath();c.moveTo(hip[0],hip[1]);const kx=hip[0]+Math.sin(a)*8,ky=hip[1]+11;c.lineTo(kx,ky);c.lineTo(kx+(air?-6:Math.sin(a)*4-1),y-(air?8:Math.max(0,Math.cos(a)*6)));c.stroke()};
+ leg(air?.9:sw*.7);leg(air?-.4:-sw*.7);
+ c.fillStyle='#ff5c8a';c.beginPath();c.roundRect?c.roundRect(x-9,y-50,18,26,6):c.rect(x-9,y-50,18,26);c.fill();
+ c.strokeStyle='#f2c9a5';c.lineWidth=5;c.beginPath();if(air){c.moveTo(x-6,y-46);c.lineTo(x-14,y-66);c.moveTo(x+6,y-46);c.lineTo(x+14,y-66)}else{c.moveTo(x,y-46);c.lineTo(x-sw*10,y-34)}c.stroke();
+ c.fillStyle='#f2c9a5';c.beginPath();c.arc(x+2,y-60,10,0,7);c.fill();
+ c.fillStyle='#5a3725';c.beginPath();c.arc(x+1,y-63,10,Math.PI*.95,Math.PI*2.05);c.fill();
+ c.beginPath();c.ellipse(x-12,y-62+(air?-3:Math.sin(t*2)*2),8,4,-.4,0,7);c.fill();
+ c.fillStyle='#1d1a16';c.beginPath();c.arc(x+7,y-60,1.6,0,7);c.fill()}
+/* maison d'hôtes */
+let mho='',mhp='';
+init[6]=()=>{$('#mhform').style.display='block';$('#mhres').style.display='none';$('#st6').classList.remove('hit');mho='';mhp='';
+ $('#mho').innerHTML=['Dans 5 ans','Dans 3 ans','Demain'].map(t=>'<button class="chip" type="button">'+t+'</button>').join('');
+ $('#mhp').innerHTML=['Victoria','Armand','Chatoune'].map(t=>'<button class="chip" type="button">'+t+'</button>').join('');$('#mhpm').textContent='';$('#mhsm').textContent=''};
+$('#mhc').oninput=e=>{$('#mhcv').textContent=e.target.value};
+$('#mho').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;$('#mho').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));b.classList.add('on');mho=b.textContent;sfx.tick()};
+$('#mhp').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sfx.tick();const all=[...$('#mhp').querySelectorAll('.chip')];all.forEach(c=>c.classList.remove('on'));
+ if(b.textContent!=='Armand'){all[1].classList.add('on');$('#mhpm').textContent='Correction automatique : Armand. Il sera debout de toute façon, il a 10 réveils.'}else{b.classList.add('on');$('#mhpm').textContent='Excellent choix.'}mhp='Armand'};
+$('#mhs').onclick=e=>{e.preventDefault();sfx.tick();$('#mhsm').textContent='Cette case ne peut pas être décochée. Le Service connaît tes ambitions.'};
+$('#go6').onclick=async()=>{if(!mho||!mhp){toast('Dossier incomplet. Remplis tout, même si tu sais déjà les réponses.');return}
+ const name=($('#mhn').value.trim()||'Le Mas de Victoria').replace(/[<>&"']/g,''),ch=+$('#mhc').value,bud=(ch*185000+420000).toLocaleString('fr-FR');
+ $('#mhform').style.display='none';const r=$('#mhres');r.style.display='block';r.innerHTML='<div class="term" id="mterm"></div>';
+ const L=['> Analyse du projet « '+name+' »...','> '+ch+' chambres à Sanary...','> Ouverture : '+mho.toLowerCase()+'...','> Petits-déjeuners : Armand...','> Calcul des ambitions...'];
+ for(const l of L){$('#mterm').innerHTML+=l+'<br>';sfx.tick();await wait(650)}
+ r.innerHTML+='<div class="row" style="margin-top:12px"><span>Budget estimé</span><b>'+bud+' €</b></div><div class="row"><span>Financement</span><b>Armand, pas encore informé</b></div><div class="row"><span>Avis du Service</span><b>Ambitions modestes</b></div><p style="margin-top:12px"><b>Recommandation :</b> une mission de repérage sur le terrain, dans un établissement d\'exception, avant toute décision.</p><button class="btn" id="go6b" type="button">Calculer mon cadeau</button>';
+ stamp('#st6');$('#go6b').onclick=()=>show(7)};
+
+/* calcul + faux cadeau */
+init[7]=async()=>{quoiOff=false;$('#quoi').classList.remove('dis');$('#qqa').classList.remove('dis');$('#calc').style.display='block';$('#fake').style.display='none';$('#gift').style.display='none';$('#term').innerHTML='';$('#cbar').style.width='0';
+ const L=['Analyse de tes « Quoi ? » et « Qu\'est-ce qu\'il y a ? » : '+S.q+' enregistrés','Vérification du statut fitgirl : élève du jour','Gestion du temps : catastrophique','Consultation de Chatoune : il dort','Avis d\'Armand : il ne sait rien','Négociation avec le Père Noël : en cours','Recherche du cadeau idéal...'];
+ for(let i=0;i<L.length;i++){$('#term').innerHTML+='> '+L[i]+'<br>';$('#cbar').style.width=((i+1)/L.length*97)+'%';sfx.tick();await wait(900)}
+ await wait(3200);$('#cbar').style.width='100%';$('#term').innerHTML+='> Cadeau trouvé.<br>';sfx.bell();await wait(900);
+ $('#calc').style.display='none';$('#fake').style.display='block';$('#bigtxt').textContent='FÉLICITATIONS VICTORIA';sfx.fanfare();confetti();await wait(2200);
+ $('#bigtxt').textContent='Ton cadeau de Noël est...';sfx.drum();await wait(2400);
+ $('#bigtxt').textContent='2 HEURES DE SPA !';sfx.fanfare();confetti(220);vib([60,40,60]);
+ quoiOff=true;$('#quoi').classList.add('dis');$('#qqa').classList.add('dis');
+ $('#gift').style.display='block';const lux=document.querySelector('.lux');lux.querySelectorAll('.spark').forEach(s=>s.remove());
+ for(let i=0;i<9;i++){const s=document.createElement('span');s.className='spark';s.textContent='✦';s.style.left=(Math.random()*90)+'%';s.style.top=(Math.random()*90)+'%';s.style.animationDelay=(Math.random()*1.4)+'s';lux.appendChild(s)}};
+
+const M=$('#modal');let mstep=0;
+function modal(t,p,y,n){$('#mt').textContent=t;$('#mp').textContent=p;$('#myes').textContent=y;$('#mno').textContent=n;M.style.display='grid'}
+$('#lock').onclick=()=>{sfx.tick();mstep=1;modal('Êtes-vous sûre de vouloir changer votre cadeau ?','Cette action est irréversible.','Oui, je veux changer','Non, je garde mon spa')};
+$('#mno').onclick=()=>{M.style.display='none';sfx.pop();toast(mstep===1?'Très bon choix. Bon spa !':'Sage décision. Le spa t\'attend.')};
+$('#myes').onclick=()=>{if(mstep===1){mstep=2;sfx.tick();modal('Vraiment sûre ?','Armand a choisi ce spa avec beaucoup d\'amour.','Oui. Vraiment.','Non, finalement')}else{M.style.display='none';reveal()}};
+
+/* révélation */
+async function reveal(){S.s=8;save();stopMusic();document.body.classList.add('glitch');sfx.glitch();vib([50,30,50,30,200]);await wait(1300);
+ document.body.classList.remove('glitch');snowOn=false;sx.clearRect(0,0,sc.width,sc.height);$('#qbar').style.display='none';$('#toast').style.display='none';document.querySelector('.garland').style.display='none';$('#app').style.display='none';
+ const R=$('#rv'),st=$('#rvs');R.style.display='block';
+ st.innerHTML='<p class="err">ERREUR 2101<br>DOSSIER INVERSÉ</p>';sfx.glitch();await wait(2200);
+ st.innerHTML='<p class="typed" id="ty"></p>';
+ const type=async t=>{const e=$('#ty');e.textContent='';for(const ch of t){e.textContent+=ch;if(ch!==' ')sfx.tick();await wait(45)}await wait(1300)};
+ await type('Cadeau précédent : annulé.');await type('Le spa à Aubagne n\'a jamais existé.');await type('Ton vrai cadeau a lieu le jeudi 21 janvier 2027.');
+ const dd=Math.max(0,days(trip));st.innerHTML='<div><p class="typed" style="margin:0 auto 10px">Jeudi 21 janvier 2027</p><div class="count" id="cnt">0</div><p class="typed" style="font-size:20px;margin:6px auto 0">jours</p></div>';
+ for(let i=0;i<=dd;i+=Math.max(1,Math.ceil(dd/40))){$('#cnt').textContent=i;sfx.tick();await wait(45)}$('#cnt').textContent=dd;await wait(1600);
+ for(const n of ['3','2','1']){st.innerHTML='<div class="count">'+n+'</div>';sfx.bell();vib(60);await wait(1000)}
+ st.innerHTML='';$('#tg').classList.add('on');playDN();vib([100,60,300]);await wait(2200);$('#ttl').classList.add('on');
+ const open=()=>{R.removeEventListener('click',open);$('#ttl').classList.remove('on');$('#tg').style.opacity='.18';st.style.display='none';const P=$('#prg');P.style.display='block';sfx.bell();
+  const cards=[...P.querySelectorAll('.pc')];cards.forEach((c,i)=>setTimeout(()=>{c.classList.add('on');sfx.pop()},400+i*1400));
+  setTimeout(()=>{$('#pass').classList.add('on');sfx.fanfare();confetti(260);vib([80,50,80,50,300])},400+cards.length*1400)};
+ setTimeout(()=>R.addEventListener('click',open),800)}
+
+/* démarrage : reprise ou test (#e1 à #e8, #reset) */
+const h=location.hash.slice(1);
+if(h==='reset'){S={s:0,q:0};save();history.replaceState(null,'',location.pathname)}
+const hs=/^e([1-8])$/.exec(h);
+if(hs){const n=+hs[1];document.addEventListener('pointerdown',()=>{audio();if(musicOn&&!musicTimer&&n<8)playJB()},{once:true});if(n===8){document.querySelectorAll('.scene').forEach(e=>e.classList.remove('show'));reveal()}else show(n)}
+else if(S.s>=8){show(0)}
+else show(S.s||0);
+if(S.s>0&&S.s<8&&!hs)document.addEventListener('pointerdown',()=>{audio();if(musicOn&&!musicTimer)playJB()},{once:true});
+}
+</script>
+</body>
+</html>
