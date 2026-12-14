@@ -124,7 +124,7 @@ input[type=text]:focus{outline:3px solid var(--or);border-color:var(--rouge)}
   <div class="card">
     <div class="head">Contrôle 2 sur 5 · Nuisances sonores</div>
     <h2>Les réveils d'Armand</h2>
-    <p id="almsg">Il est 6h00. Les 10 réveils d'Armand sonnent. Éteins-les tous pour continuer.</p>
+    <p id="almsg">Lundi, 6h00. Les 10 réveils d'Armand sonnent. Éteins-les tous pour continuer.</p>
     <div class="alarms" id="alarms"></div>
     <div id="alend" style="display:none">
       <p style="margin-top:14px"><b>Opération terminée.</b> Armand a été déplacé sur le canapé. Merci pour lui.</p>
@@ -138,7 +138,7 @@ input[type=text]:focus{outline:3px solid var(--or);border-color:var(--rouge)}
 <section class="scene" data-s="4">
   <div class="card" style="position:relative">
     <div class="head">Contrôle 3 sur 5 · Gestion du temps</div>
-    <h2>Ton samedi matin, de 9h à 10h</h2>
+    <h2>Ton samedi après-midi, de 14h à 15h</h2>
     <p>Tu as <b>1 heure</b>. Sélectionne tout ce que tu comptes faire dans cette heure. Au moins 8 activités : on te connaît.</p>
     <div class="gauge"><i id="gfill"></i></div>
     <p class="small" id="gtxt">0 min prévues sur 60</p>
@@ -162,8 +162,8 @@ input[type=text]:focus{outline:3px solid var(--or);border-color:var(--rouge)}
   <div class="card" style="text-align:center">
     <div class="head">Contrôle 4 sur 5 · Statut fitgirl</div>
     <h2>Cours collectif du samedi</h2>
-    <p id="runmsg">Nouvel exercice du coach : il fait glisser des obstacles au sol, toi tu sautes. <b>Tape sur l'écran</b> pour sauter. 10 sauts réussis et la séance est validée.</p>
-    <div class="runwrap" id="runwrap"><canvas id="run" width="420" height="270"></canvas><div class="runhud"><span id="runc">0 / 10 sauts</span><span id="runt"></span></div><div class="runover" id="runover"><div><b id="rot"></b><span id="ros"></span></div></div></div>
+    <p id="runmsg">Nouvel exercice du coach : il fait glisser des obstacles au sol, toi tu sautes. <b>Tape sur l'écran</b> pour sauter. 7 sauts réussis et la séance est validée.</p>
+    <div class="runwrap" id="runwrap"><canvas id="run" width="420" height="270"></canvas><div class="runhud"><span id="runc">0 / 7 sauts</span><span id="runt"></span></div><div class="runover" id="runover"><div><b id="rot"></b><span id="ros"></span></div></div></div>
     <button class="btn" id="runbtn" type="button">Commencer la séance</button>
     <div id="fitend" style="display:none">
       <p style="margin-top:14px"><b>Séance validée.</b> Le coach te nomme élève du jour. Certificat fitgirl délivré.</p>
@@ -210,7 +210,7 @@ input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
 @keyframes wob{50%{transform:rotate(-6deg) scale(1.08)}}
 .spark{position:absolute;color:var(--or);font-size:20px;animation:spk 1.4s infinite;pointer-events:none}
 @keyframes spk{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2) rotate(40deg)}}
-.lockbtn{display:block;margin:34px auto 0;background:none;border:0;color:rgba(255,255,255,.28);font-size:12px;min-height:44px;min-width:44px}
+.lockbtn{display:block;margin:30px auto 0;background:none;border:1.5px solid rgba(233,196,106,.75);border-radius:999px;color:var(--or);font:800 16px Nunito,sans-serif;padding:8px 22px;min-height:46px;min-width:44px;letter-spacing:.02em}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;place-items:center;z-index:20;padding:20px}
 .modal .card{max-width:400px;width:100%}
 </style>
@@ -242,7 +242,7 @@ input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
           <p class="small">Réservation confirmée. Présentez-vous 10 minutes avant l'horaire.</p>
         </div>
       </div>
-      <button class="lockbtn" id="lock" type="button" aria-label="Options du cadeau"><svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path fill="currentColor" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> options</button>
+      <button class="lockbtn" id="lock" type="button" aria-label="Options du cadeau"><svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px"><path fill="currentColor" d="M17 9V7A5 5 0 0 0 7 7v2H5v13h14V9h-2zM9 7a3 3 0 0 1 6 0v2H9V7z"/></svg> options</button>
     </div>
   </div>
 </section>
@@ -269,7 +269,10 @@ input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
 .pc .in{padding:16px 18px}
 .pc h3{font-size:22px;color:var(--or);margin-bottom:6px}
 .pc p{margin:4px 0;color:#d9d3c6}
-.pass{background:var(--papier);color:var(--encre);border-radius:18px;padding:18px;position:relative;opacity:0;transition:opacity 1s}
+.pass{background:var(--papier);color:var(--encre);border-radius:18px;padding:18px;position:relative;opacity:0;transform:translateY(20px) scale(.96);transition:all 1s;margin-bottom:16px}
+.pass.on{transform:none}
+.yt{position:relative;aspect-ratio:16/9;background:#000}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pass.on{opacity:1}
 .pass .r{display:flex;justify-content:space-between;gap:10px}
 .pass .code{font:800 40px/1 Fraunces,serif;color:#14321f}
@@ -284,11 +287,6 @@ input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
   <div class="ttl" id="ttl"><p style="margin:0 0 8px;color:var(--or);letter-spacing:.02em">Ton vrai cadeau</p><h1>Une nuit au Safari Lodge</h1><p>Zoo de La Flèche, lodge Tigres blancs. Tape pour découvrir le programme.</p></div>
   <div class="stage" id="rvs"></div>
   <div class="prg" id="prg">
-    <div class="pc"><img src="img/lodge1.jpg" alt="Le lodge"><div class="in"><h3>Le Safari Lodge</h3><p>Une nuit au cœur du Zoo de La Flèche, dans le lodge Tigres blancs, du jeudi 21 au vendredi 22 janvier.</p><p>Dîner et petit-déjeuner servis dans le lodge.</p></div></div>
-    <div class="pc"><img src="img/zoo.jpg" alt="Tigre blanc derrière la vitre"><div class="in"><h3>Deux jours au zoo</h3><p>L'entrée au parc pendant les deux jours, et une visite guidée réservée aux hôtes du lodge.</p></div></div>
-    <div class="pc"><img src="img/plane.jpg" alt="Hublot d'avion au lever du soleil"><div class="in"><h3>Aller : jeudi 21 janvier</h3><p>Vol Marseille 6h00, arrivée à Nantes 7h30.</p><p>Premier réveil d'Armand : 2h30 du matin.</p></div></div>
-    <div class="pc"><div class="in"><h3>Retour : vendredi 22 janvier</h3><p>Vol Nantes 21h00, arrivée à Marseille 22h30.</p></div></div>
-    <div class="pc"><div class="in"><h3>Ta mission officielle</h3><p>Repérage pour ta future maison d'hôtes à Sanary. Observe tout, prends des notes : le Service attend ton rapport.</p><p>Le spa à Aubagne ? Il n'a jamais existé.</p></div></div>
     <div class="pass" id="pass">
       <div class="r"><div><small>Passagers</small><b>Victoria<br>Armand</b></div><div style="text-align:right"><small>Date</small><b>Jeu. 21 janv. 2027</b></div></div>
       <hr>
@@ -298,6 +296,13 @@ input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
       <p style="font:800 24px/1.2 Fraunces,serif;text-align:center;margin:22px 0 4px;color:#7a1020">Joyeux Noël, Victoria.</p>
       <p style="text-align:center;margin:0;font-weight:800">Armand</p>
     </div>
+
+    <div class="pc mus" id="mus"><div class="in"><h3>Ta chanson</h3><p>Mets le son.</p></div><div class="yt" id="yt"></div></div>
+    <div class="pc"><img src="img/lodge1.jpg" alt="Le lodge"><div class="in"><h3>Le Safari Lodge</h3><p>Une nuit au cœur du Zoo de La Flèche, dans le lodge Tigres blancs, du jeudi 21 au vendredi 22 janvier.</p><p>Dîner et petit-déjeuner servis dans le lodge.</p></div></div>
+    <div class="pc"><img src="img/zoo.jpg" alt="Tigre blanc derrière la vitre"><div class="in"><h3>Deux jours au zoo</h3><p>L'entrée au parc pendant les deux jours, et une visite guidée réservée aux hôtes du lodge.</p></div></div>
+    <div class="pc"><img src="img/plane.jpg" alt="Hublot d'avion au lever du soleil"><div class="in"><h3>Aller : jeudi 21 janvier</h3><p>Vol Marseille 6h00, arrivée à Nantes 7h30.</p><p>Premier réveil d'Armand : 2h30 du matin.</p></div></div>
+    <div class="pc"><div class="in"><h3>Retour : vendredi 22 janvier</h3><p>Vol Nantes 21h00, arrivée à Marseille 22h30.</p></div></div>
+    <div class="pc"><div class="in"><h3>Ta mission officielle</h3><p>Repérage pour ta future maison d'hôtes à Sanary. Observe tout, prends des notes : le Service attend ton rapport.</p><p>Le spa à Aubagne ? Il n'a jamais existé.</p></div></div>
   </div>
 </div>
 <canvas id="confetti"></canvas>
@@ -342,6 +347,20 @@ let dnTimer=null;function playDN(){if(!ac)return;const e=.34;let t=ac.currentTim
  DH.forEach(([m,d])=>{tone(mf(m+12),t,Math.max(.35,d*e*1.2),'triangle',.11);tone(mf(m+12),t,d*e*1.1,'sine',.06);t+=d*e});
  const bars=Math.round((t-t0)/(4*e));for(let b=0;b<bars;b++){const r=DHB[b%DHB.length],tb=t0+b*4*e;for(let q=0;q<4;q++){const tq=tb+q*e;tone(mf(r-12),tq,e*.9,'sine',.12);if(q%2===1){[0,4,7].forEach(iv=>tone(mf(r+12+iv),tq,e*.6,'triangle',.03))}noise(tq,.08,.12,7000,1.5);noise(tq+e/2,.05,.06,8000,1.5)}}
  dnTimer=setTimeout(playDN,(t-ac.currentTime)*1000+400)}
+
+let xmG=null,xmT=null;
+function stopXM(){clearTimeout(xmT);xmT=null;if(xmG&&ac){xmG.gain.setTargetAtTime(0,ac.currentTime,.25)}}
+function playXM(){if(!ac)return;if(!xmG||xmG.gain.value<.01){xmG=ac.createGain();xmG.gain.value=.9;xmG.connect(master)}
+ const e=.27;let t=ac.currentTime+.15;
+ const CH=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65],[60,64,67,72],[52,55,59,64],[53,57,60,65],[55,59,62,67]];
+ const PAT=[0,2,1,3,2,1,3,2];
+ CH.forEach((c,bi)=>{const tb=t+bi*8*e;
+  tone(mf(c[0]-24),tb,8*e,'sine',.11,xmG);c.forEach(n=>tone(mf(n),tb,8*e*1.1,'triangle',.018,xmG));
+  PAT.forEach((p,q)=>{const n=c[p%4]+12+(q>=6&&bi%2?12:0);tone(mf(n+12),tb+q*e,1.6,'sine',.05,xmG);tone(mf(n),tb+q*e,.9,'triangle',.03,xmG)});
+  for(let q=0;q<8;q++){const f=noise(tb+q*e,.07,q%2?.07:.11,8500,1.4,xmG)}
+  tone(mf(c[3]+24),tb+7*e,2,'sine',.025,xmG)});
+ xmT=setTimeout(playXM,(CH.length*8*e-.05)*1000)}
+
 const BASS={C5:'C4',E5:'C4',G5:'G4',D5:'G4',F5:'F4'};
 function playJB(){if(!ac||!musicOn)return;const beat=.32;let t=ac.currentTime+.1;JB.forEach(([n,d],i)=>{tone(N[n],t,Math.max(.5,d*beat*1.6),'sine',.11,musicGain);tone(N[n]*2,t,.35,'triangle',.025,musicGain);if(i%2===0)tone(N[BASS[n]]/2,t,d*beat*1.2,'triangle',.05,musicGain);t+=d*beat});const len=(t-ac.currentTime)*1000;musicTimer=setTimeout(playJB,len+900)}
 function stopMusic(){clearTimeout(musicTimer);musicTimer=null;if(musicGain&&ac){musicGain.gain.setTargetAtTime(0,ac.currentTime,.05);const old=musicGain;setTimeout(()=>{try{old.disconnect()}catch(e){}},600);musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(master)}}
@@ -426,9 +445,9 @@ function idQ(){const b=$('#idbody');$('#st2').classList.remove('hit');
  }}
 
 /* réveils */
-const AL=[['6:00','Réveil'],['6:03','Vraiment'],['6:06','Debout'],['6:08','Dernier'],['6:09','Dernier dernier'],['6:11','Victoria dort encore'],['6:14','Lundi = elle ne bosse pas'],['6:17','Canapé ?'],['6:20','Promis j\'me lève'],['6:25','En retard']];
+const AL=[['6:00','Réveil'],['6:10','Vraiment'],['6:20','Debout'],['6:30','Dernier'],['6:40','Dernier dernier'],['6:50','Victoria dort encore'],['7:00','Lundi = elle ne bosse pas'],['7:10','Canapé ?'],['7:20','Promis j\'me lève'],['7:30','En retard']];
 let alT=null,snoozed=false;
-init[3]=()=>{snoozed=false;$('#alend').style.display='none';$('#almsg').textContent='Il est 6h00. Les 10 réveils d\'Armand sonnent. Éteins-les tous pour continuer.';
+init[3]=()=>{snoozed=false;$('#alend').style.display='none';$('#almsg').textContent='Lundi, 6h00. Les 10 réveils d\'Armand sonnent. Éteins-les tous pour continuer.';
  const g=$('#alarms');g.innerHTML=AL.map((a,i)=>'<button class="alarm ring" type="button" data-i="'+i+'"><b>'+a[0]+'</b><span>'+a[1]+'</span></button>').join('');
  clearInterval(alT);alT=setInterval(()=>{if(document.querySelector('.alarm.ring')){sfx.alarm();vib(80)}},700);
  g.onclick=e=>{const b=e.target.closest('.alarm');if(!b||b.classList.contains('off'))return;b.classList.remove('ring');b.classList.add('off');sfx.tick();
@@ -453,7 +472,7 @@ $('#go4').onclick=()=>{if(sel.size<8){toast(sel.size+' activités ? Tu peux fair
 
 /* cours collectif */
 const RC=$('#run'),rx=RC.getContext('2d'),RW=420,RH=270,GR=226;
-let R={on:false,y:GR,vy:0,obs:[],sp:5,passed:0,goal:10,fails:0,easy:false,f:0,next:60,last:0,say:'',sayT:0};
+let R={on:false,y:GR,vy:0,obs:[],sp:5,passed:0,goal:7,fails:0,easy:false,f:0,next:60,last:0,say:'',sayT:0};
 const TYPES=['cat','alarm','kb','ball'];
 const HIT={cat:['Chatoune a traversé la salle.','Personne ne sait comment il est entré.'],alarm:['Un réveil d\'Armand a roulé jusque-là.','Il sonnait encore.'],kb:['Le kettlebell de 16 kg a gagné.','Le coach note : « manque de détente ».'],ball:['Le médecine-ball t\'a eue.','Tout le cours a vu.']};
 const CHEER=['Plus haut !','Bravo Victoria !','On lâche rien !','Magnifique !','Regardez-moi cette détente !','Ça c\'est une fitgirl !'];
@@ -476,7 +495,7 @@ function crash(o){R.on=false;R.fails++;say('Aïe.',9999);drawRun();sfx.stamp();v
  const m=HIT[o.ty];$('#rot').textContent=m[0];$('#ros').textContent=m[1]+(R.easy&&R.fails===3?' Le coach baisse le rythme pour toi.':'');$('#runover').style.display='grid';$('#runbtn').style.display='block';$('#runbtn').textContent='Recommencer la série ('+R.fails+(R.fails>1?' chutes)':' chute)')}
 $('#go5').onclick=()=>show(6);
 
-function win(){R.on=false;say('Élève du jour !',9999);drawRun();sfx.whistle();sfx.bell();confetti(120);$('#rot').textContent='Séance validée !';$('#ros').textContent='10 sauts, zéro excuse.';$('#runover').style.display='grid';$('#fitend').style.display='block'}
+function win(){R.on=false;say('Élève du jour !',9999);drawRun();sfx.whistle();sfx.bell();confetti(120);$('#rot').textContent='Séance validée !';$('#ros').textContent='7 sauts, zéro excuse.';$('#runover').style.display='grid';$('#fitend').style.display='block'}
 function person(c,x,y,col,hair,arm){c.lineCap='round';c.strokeStyle='#1d1a16';c.lineWidth=5;c.beginPath();c.moveTo(x,y-18);c.lineTo(x-5,y);c.moveTo(x,y-18);c.lineTo(x+5,y);c.stroke();c.fillStyle=col;c.fillRect(x-7,y-36,14,19);c.strokeStyle='#e8b996';c.lineWidth=4;c.beginPath();c.moveTo(x-6,y-33);c.lineTo(x-12,y-33-arm);c.moveTo(x+6,y-33);c.lineTo(x+12,y-33-arm);c.stroke();c.fillStyle='#e8b996';c.beginPath();c.arc(x,y-43,7,0,7);c.fill();c.fillStyle=hair;c.beginPath();c.arc(x,y-45,7,Math.PI,0);c.fill()}
 function drawRun(){const c=rx;c.clearRect(0,0,RW,RH);
  const g=c.createLinearGradient(0,0,0,GR);g.addColorStop(0,'#173a33');g.addColorStop(1,'#245247');c.fillStyle=g;c.fillRect(0,0,RW,GR);
@@ -555,10 +574,11 @@ async function reveal(){S.s=8;save();stopMusic();document.body.classList.add('gl
  const dd=Math.max(0,days(trip));st.innerHTML='<div><p class="typed" style="margin:0 auto 10px">Jeudi 21 janvier 2027</p><div class="count" id="cnt">0</div><p class="typed" style="font-size:20px;margin:6px auto 0">jours</p></div>';
  for(let i=0;i<=dd;i+=Math.max(1,Math.ceil(dd/40))){$('#cnt').textContent=i;sfx.tick();await wait(45)}$('#cnt').textContent=dd;await wait(1600);
  for(const n of ['3','2','1']){st.innerHTML='<div class="count">'+n+'</div>';sfx.bell();vib(60);await wait(1000)}
- st.innerHTML='';$('#tg').classList.add('on');playDN();vib([100,60,300]);await wait(2200);$('#ttl').classList.add('on');
+ st.innerHTML='';$('#tg').classList.add('on');playXM();vib([100,60,300]);await wait(2200);$('#ttl').classList.add('on');
  const open=()=>{R.removeEventListener('click',open);$('#ttl').classList.remove('on');$('#tg').style.opacity='.18';st.style.display='none';const P=$('#prg');P.style.display='block';sfx.bell();
-  const cards=[...P.querySelectorAll('.pc')];cards.forEach((c,i)=>setTimeout(()=>{c.classList.add('on');sfx.pop()},400+i*1400));
-  setTimeout(()=>{$('#pass').classList.add('on');sfx.fanfare();confetti(260);vib([80,50,80,50,300])},400+cards.length*1400)};
+  stopXM();$('#yt').innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/yXQViqx6GMY?autoplay=1&playsinline=1&rel=0" title="All I Want For Christmas Is You" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  setTimeout(()=>{$('#pass').classList.add('on');sfx.fanfare();confetti(260);vib([80,50,80,50,300])},300);
+  const cards=[...P.querySelectorAll('.pc')];cards.forEach((c,i)=>setTimeout(()=>{c.classList.add('on')},1900+i*1200))};
  setTimeout(()=>R.addEventListener('click',open),800)}
 
 /* démarrage : reprise ou test (#e1 à #e8, #reset) */
