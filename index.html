@@ -330,6 +330,7 @@ const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* ---------- audio ---------- */
 let ac=null,master=null,musicOn=true,musicTimer=null,musicGain=null;
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 function audio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(master)}catch(e){ac=null}}
 function tone(f,t,d,type='sine',v=.2,dest){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.05)}
 function noise(t,d,v,fl=1200,q=1,dest){if(!ac)return;const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fl;f.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(f);f.connect(g);g.connect(dest||master);s.start(t);return f}
@@ -588,6 +589,8 @@ async function reveal(){S.s=8;save();stopMusic();document.body.classList.add('gl
   const cards=[...P.querySelectorAll('.pc')];cards.forEach((c,i)=>setTimeout(()=>{c.classList.add('on')},1900+i*1200))};
  setTimeout(()=>R.addEventListener('click',open),800)}
 
+/* filet de sécurité iPhone : chaque toucher relance la musique si elle devait jouer */
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{audio();if(ac&&ac.state==='suspended')ac.resume();if(musicOn&&S.s<8&&AU.jbOK&&AU.jb.paused&&!AU.unlocked&&document.querySelector('.scene.show')&&!document.querySelector('.scene.show[data-s="0"]')){musicTimer=null;playJB()}},{passive:true}));
 /* démarrage : reprise ou test (#e1 à #e8, #reset) */
 const h=location.hash.slice(1);
 if(h==='reset'){S={s:0,q:0};save();history.replaceState(null,'',location.pathname)}
