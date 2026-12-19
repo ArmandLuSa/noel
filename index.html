@@ -301,7 +301,7 @@ input[type=range]{width:100%;accent-color:var(--rouge);height:32px}
     <div class="pc"><img src="img/plane.jpg" alt="Hublot d'avion au lever du soleil"><div class="in"><h3>Aller : jeudi 21 janvier</h3><p>Vol Marseille 6h00, arrivée à Nantes 7h30.</p><p>Premier réveil d'Armand : 2h30 du matin.</p></div></div>
     <div class="pc"><div class="in"><h3>Retour : vendredi 22 janvier</h3><p>Vol Nantes 21h00, arrivée à Marseille 22h30.</p></div></div>
     <div class="pc"><div class="in"><h3>Ta mission officielle</h3><p>Repérage pour ta future maison d'hôtes à Sanary. Observe tout, prends des notes : le Service attend ton rapport.</p><p>Le spa à Aubagne ? Il n'a jamais existé.</p></div></div>
-    <p class="credits">Musiques : « Jingle Bells » (domaine public, CC0, OpenGameArt) · « Deck the Halls » par Dizzy Crow (CC-BY 4.0)</p>
+    <p class="credits">Musiques : « Jingle Bells » par Krasnoshchok · « The First Noel » par Clavier-Music (Pixabay)</p>
   </div>
 </div>
 <canvas id="confetti"></canvas>
@@ -363,10 +363,10 @@ function playXM(){if(!ac)return;if(!xmG||xmG.gain.value<.01){xmG=ac.createGain()
 
 const BASS={C5:'C4',E5:'C4',G5:'G4',D5:'G4',F5:'F4'};
 
-const AU={jb:new Audio('https://opengameart.org/sites/default/files/JingleBells_0.mp3'),dh:new Audio('https://opengameart.org/sites/default/files/Deck%20the%20Halls_0.ogg'),jbOK:true,dhOK:true,unlocked:false};
-AU.jb.loop=true;AU.jb.preload='auto';AU.jb.volume=.55;AU.dh.loop=true;AU.dh.preload='auto';
+const AU={jb:new Audio('audio/jingle-bells.mp3'),dh:new Audio('audio/first-noel.mp3'),jbOK:true,dhOK:true,unlocked:false};
+AU.jb.loop=true;AU.jb.preload='auto';AU.jb.volume=1;AU.dh.loop=true;AU.dh.preload='auto';
 AU.jb.onerror=()=>{AU.jbOK=false};AU.dh.onerror=()=>{AU.dhOK=false};
-if(!AU.dh.canPlayType('audio/ogg; codecs="vorbis"'))AU.dhOK=false;
+
 if(location.search.includes('dbg')){const d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;top:0;left:0;z-index:99;background:#fff;color:#000;font:12px monospace;padding:4px';document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(d));setInterval(()=>{d.textContent='jb:'+AU.jb.readyState+(AU.jb.paused?'p':'P')+(AU.jbOK?'':'X')+' dh:'+AU.dh.readyState+(AU.dh.paused?'p':'P')+(AU.dhOK?'':'X')+' t='+AU.dh.currentTime.toFixed(1);if(!d.parentNode&&document.body)document.body.appendChild(d)},500)}
 function unlockReveal(){if(AU.unlocked)return;AU.unlocked=true;const a=AU.dhOK?AU.dh:AU.jb;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});else{a.pause();a.muted=false}}
 function playReveal(){const a=AU.dhOK?AU.dh:(AU.jbOK?AU.jb:null);if(!a||!musicOn){playXM();return}a.muted=false;a.volume=.8;try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>playXM())}
