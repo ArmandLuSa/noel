@@ -375,7 +375,7 @@ function playXM(){if(!ac)return;if(!xmG||xmG.gain.value<.01){xmG=ac.createGain()
 
 const BASS={C5:'C4',E5:'C4',G5:'G4',D5:'G4',F5:'F4'};
 
-const AU={jb:new Audio('audio/jingle-bells.mp3'),dh:new Audio('audio/first-noel.mp3'),jbOK:true,dhOK:true,unlocked:false};
+const AU={jb:new Audio('audio/jingle-bells-2.mp3'),dh:new Audio('audio/first-noel.mp3'),jbOK:true,dhOK:true,unlocked:false};
 AU.jb.loop=true;AU.jb.preload='auto';AU.jb.volume=1;AU.dh.loop=true;AU.dh.preload='auto';
 AU.jb.onerror=()=>{AU.jbOK=false};AU.dh.onerror=()=>{AU.dhOK=false};
 
