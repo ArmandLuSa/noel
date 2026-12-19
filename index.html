@@ -380,8 +380,9 @@ AU.jb.loop=true;AU.jb.preload='auto';AU.jb.volume=1;AU.dh.loop=true;AU.dh.preloa
 AU.jb.onerror=()=>{AU.jbOK=false};AU.dh.onerror=()=>{AU.dhOK=false};
 
 if(location.search.includes('dbg')){const d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;top:0;left:0;z-index:99;background:#fff;color:#000;font:12px monospace;padding:4px';document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(d));setInterval(()=>{d.textContent='jb:'+AU.jb.readyState+(AU.jb.paused?'p':'P')+(AU.jbOK?'':'X')+' dh:'+AU.dh.readyState+(AU.dh.paused?'p':'P')+(AU.dhOK?'':'X')+' t='+AU.dh.currentTime.toFixed(1);if(!d.parentNode&&document.body)document.body.appendChild(d)},500)}
-function unlockReveal(){if(AU.unlocked)return;AU.unlocked=true;const a=AU.dhOK?AU.dh:AU.jb;a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false});else{a.pause();a.muted=false}}
-function playReveal(){const a=AU.dhOK?AU.dh:(AU.jbOK?AU.jb:null);if(!a||!musicOn){playXM();return}a.muted=false;a.volume=.8;try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>playXM())}
+function unlockReveal(){if(AU.unlocked)return;AU.unlocked=true;const a=AU.dhOK?AU.dh:AU.jb;if(a===AU.jb)return;a.muted=true;const p=a.play();a.pause();if(p&&p.catch)p.catch(()=>{});setTimeout(()=>{a.pause();try{a.currentTime=0}catch(e){}a.muted=false},60)}
+let holdT=null;function holdSilence(){clearInterval(holdT);holdT=setInterval(()=>{[AU.jb,AU.dh].forEach(a=>{if(!a.paused)a.pause()})},250)}
+function playReveal(){clearInterval(holdT);holdT=null;const a=AU.dhOK?AU.dh:(AU.jbOK?AU.jb:null);if(!a||!musicOn){playXM();return}a.muted=false;a.volume=.8;try{a.currentTime=0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>playXM())}
 
 function playJB(){if(!musicOn)return;if(AU.jbOK){musicTimer=musicTimer||1;const p=AU.jb.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError'){musicTimer=null;return}AU.jbOK=false;musicTimer=null;playJB()});return}if(!ac)return;const beat=.32;let t=ac.currentTime+.1;JB.forEach(([n,d],i)=>{tone(N[n],t,Math.max(.5,d*beat*1.6),'sine',.11,musicGain);tone(N[n]*2,t,.35,'triangle',.025,musicGain);if(i%2===0)tone(N[BASS[n]]/2,t,d*beat*1.2,'triangle',.05,musicGain);t+=d*beat});const len=(t-ac.currentTime)*1000;musicTimer=setTimeout(playJB,len+900)}
 function stopMusic(){try{AU.jb.pause()}catch(e){}clearTimeout(musicTimer);musicTimer=null;if(musicGain&&ac){musicGain.gain.setTargetAtTime(0,ac.currentTime,.05);const old=musicGain;setTimeout(()=>{try{old.disconnect()}catch(e){}},600);musicGain=ac.createGain();musicGain.gain.value=.55;musicGain.connect(master)}}
@@ -587,7 +588,7 @@ $('#mno').onclick=()=>{M.style.display='none';sfx.pop();toast(mstep===1?'Très b
 $('#myes').onclick=()=>{if(mstep===2)unlockReveal();if(mstep===1){mstep=2;sfx.tick();modal('Vraiment sûre ?','Armand a choisi ce spa avec beaucoup d\'amour.','Oui. Vraiment.','Non, finalement')}else{M.style.display='none';reveal()}};
 
 /* révélation */
-async function reveal(){S.s=8;save();stopMusic();document.body.classList.add('glitch');sfx.glitch();vib([50,30,50,30,200]);await wait(1300);
+async function reveal(){S.s=8;save();stopMusic();holdSilence();document.body.classList.add('glitch');sfx.glitch();vib([50,30,50,30,200]);await wait(1300);
  document.body.classList.remove('glitch');snowOn=false;sx.clearRect(0,0,sc.width,sc.height);$('#qbar').style.display='none';$('#toast').style.display='none';document.querySelector('.garland').style.display='none';$('#app').style.display='none';
  const R=$('#rv'),st=$('#rvs');R.style.display='block';
  st.innerHTML='<p class="err">ERREUR 2101<br>DOSSIER INVERSÉ</p>';sfx.glitch();await wait(2200);
